@@ -80,6 +80,17 @@ for (const session of YOGA_SESSIONS) {
 }
 assert.equal(poseById(22), null);
 assert.equal(poseById(11).english_name, "Corpse");
+assert.equal(poseById(11).sanskrit_name_adapted, "Shavasana");
+assert.equal(poseById(4).sanskrit_name_adapted, "Setu Bandha Sarvangasana");
+assert.equal(poseById(24).sanskrit_name_adapted, "Supta Kapotasana");
+assert.equal(poseById(35).sanskrit_name_adapted, "Salamba Bhujangasana");
+assert.equal(poseById("chair-sit").sanskrit_name_adapted, "Sukhasana, chair");
+assert.equal(poseById("chair-cat").sanskrit_name_adapted, "Marjaryasana / Bitilasana, chair");
+assert.equal(poseById("chair-side").sanskrit_name_adapted, "Parshva stretch, chair");
+assert.equal(
+  YOGA_SESSIONS.flatMap((session) => posesForSession(session)).some((pose) => /Sivasana|Parsva/.test(pose.sanskrit_name_adapted)),
+  false,
+);
 
 let yoga = createYogaSession(YOGA_SESSIONS[0]);
 assert.equal(yoga.phase, "intro");

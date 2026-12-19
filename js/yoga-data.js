@@ -38,7 +38,7 @@ export const YOGA_POSES = [
   {
     id: 11,
     english_name: "Corpse",
-    sanskrit_name_adapted: "Sivasana",
+    sanskrit_name_adapted: "Shavasana",
     pose_description:
       "Lie on back, legs extended, arms by sides, palms up. Close eyes, relax completely, breathe deeply.",
     pose_benefits: "Calms the brain and helps relieve stress. Relaxes the body.",
@@ -113,7 +113,7 @@ export const YOGA_POSES = [
   {
     id: "chair-side",
     english_name: "Seated side stretch",
-    sanskrit_name_adapted: "Parsva stretch, chair",
+    sanskrit_name_adapted: "Parshva stretch, chair",
     pose_description:
       "Sit tall. Inhale, lengthen. Exhale, lean a little to one side, opposite arm reaching up or resting. Return to centre and change sides.",
     pose_benefits: "Opens the side body while the knees stay quiet.",
