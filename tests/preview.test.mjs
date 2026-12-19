@@ -7,6 +7,8 @@ import { createBreathingSession, tickBreathing, visualScale } from "../js/breath
 import { addGratitude, addThoughtRecord, pickPrompt } from "../js/journal.js";
 import { monthHeatmap } from "../js/heatmap.js";
 import { CALM_SOUNDS } from "../js/sounds.js";
+import { poseSpeechText, speechAvailable } from "../js/yoga-voice.js";
+import { existsSync } from "node:fs";
 
 function memoryStorage(seed = {}) {
   const data = { ...seed };
@@ -73,11 +75,22 @@ assert.ok(parsed.items.some((item) => item.category === "food"));
 assert.ok(parsed.items.some((item) => item.category === "meditation"));
 
 for (const session of YOGA_SESSIONS) {
+  assert.ok(session.video?.url?.startsWith("https://"));
+  assert.ok(session.video.title);
+  assert.ok(session.video.channel);
   for (const pose of posesForSession(session)) {
     assert.equal(typeof pose.id === "number" ? excludedPoseIds().includes(pose.id) : false, false);
     assert.notEqual(pose.difficulty, "Advanced");
+    assert.ok(pose.image, `${pose.english_name} needs a picture`);
+    assert.equal(existsSync(new URL(`../${pose.image.replace("./", "")}`, import.meta.url)), true);
+    assert.ok(pose.audio || poseSpeechText(pose).includes(pose.english_name));
+    assert.ok(pose.video?.url?.startsWith("https://www.youtube.com/"));
+    assert.ok(pose.video.title);
+    assert.ok(pose.video.channel);
   }
 }
+assert.equal(speechAvailable(null), false);
+assert.match(poseSpeechText(poseById("chair-sit")), /Seated rest/);
 assert.equal(poseById(22), null);
 assert.equal(poseById(11).english_name, "Corpse");
 assert.equal(poseById(11).sanskrit_name_adapted, "Shavasana");

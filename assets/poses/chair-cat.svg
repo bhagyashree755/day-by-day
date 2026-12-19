@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="Woman doing seated cat and cow on a chair">
+  <rect width="320" height="320" fill="#ffffff"/>
+  <rect x="196" y="70" width="22" height="150" rx="6" fill="#cfcfcf" stroke="#222" stroke-width="3"/>
+  <rect x="70" y="184" width="150" height="20" rx="5" fill="#cfcfcf" stroke="#222" stroke-width="3"/>
+  <rect x="82" y="204" width="16" height="72" fill="#cfcfcf" stroke="#222" stroke-width="3"/>
+  <rect x="188" y="204" width="16" height="72" fill="#cfcfcf" stroke="#222" stroke-width="3"/>
+  <path d="M124 84c2-28 52-32 56 6 2 24-8 46-20 54-8-16-26-20-38-6-6-14-4-38 2-54z" fill="#602f0f"/>
+  <ellipse cx="150" cy="92" rx="25" ry="27" fill="#f4b382"/>
+  <path d="M116 124c14 16 28 24 42 22 16-4 26-16 32-30 2 22-8 46-26 56-22 6-44-2-54-20-4-10 0-20 6-28z" fill="#b3233b"/>
+  <path d="M116 156c-14 12-20 26-16 40" stroke="#f4b382" stroke-width="13" stroke-linecap="round" fill="none"/>
+  <path d="M180 154c14 12 18 26 14 40" stroke="#f4b382" stroke-width="13" stroke-linecap="round" fill="none"/>
+  <path d="M120 184h56v26c0 8-8 12-16 12h-24c-10 0-16-6-16-14z" fill="#b3233b"/>
+  <path d="M126 220v38" stroke="#f4b382" stroke-width="12" stroke-linecap="round"/>
+  <path d="M168 220v38" stroke="#f4b382" stroke-width="12" stroke-linecap="round"/>
+  <ellipse cx="126" cy="262" rx="13" ry="7" fill="#f4b382"/>
+  <ellipse cx="168" cy="262" rx="13" ry="7" fill="#f4b382"/>
+</svg>
