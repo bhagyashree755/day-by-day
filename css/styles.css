@@ -244,3 +244,72 @@ ul { padding-left: 1.2rem; }
   overflow: hidden;
   clip: rect(0 0 0 0);
 }
+
+.stack {
+  display: grid;
+  gap: 8px;
+}
+
+.timer-card { text-align: left; }
+
+.timer {
+  font-size: 2.4rem;
+  font-weight: 700;
+  margin: 8px 0;
+}
+
+.pose-art {
+  display: block;
+  width: 140px;
+  height: 140px;
+  margin: 8px 0;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+.breath-wrap {
+  display: grid;
+  place-items: center;
+  min-height: 180px;
+  margin: 12px 0;
+}
+
+.breath-circle {
+  width: 120px;
+  height: 120px;
+  border: 2px solid #111;
+  border-radius: 50%;
+  background: #f4f4f4;
+}
+
+.breath-label {
+  margin-top: 10px;
+  font-weight: 650;
+}
+
+.heatmap-label {
+  font-weight: 650;
+  margin: 10px 0 6px;
+}
+
+.heatmap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.heat-day, .heat-blank {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  border: 1px solid #ccc;
+}
+
+.heat-0 { background: #fff; color: #444; }
+.heat-1 { background: #ddd; color: #111; }
+.heat-2 { background: #aaa; color: #111; }
+.heat-3 { background: #555; color: #fff; }
+.heat-4 { background: #111; color: #fff; }

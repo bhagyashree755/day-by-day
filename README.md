@@ -20,5 +20,10 @@ Nothing in this folder has been deployed by this rebuild.
 - Safety messages for chest pain and low mood.
 - A checkup list for regular doctor visits.
 - Points, streaks, streak-savers, weight, guides, and backup.
+- Preview additions: gentle chair and bed yoga, calming sounds, breathing, a gratitude and thought journal, a calendar heatmap, and credits.
 
 Older Day by Day logs on the same phone are loaded when present.
+
+## Preview credits
+
+This preview reuses MIT-licensed work from YogaBase, Moodist, Calmness, CBTJournal, and HabitFlow. Licence copies are in `licenses/`. The live GitHub Pages site is unchanged until the owner approves a merge.
