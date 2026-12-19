@@ -1,6 +1,6 @@
 # Day by Day
 
-A simple phone log for Shree. It stays on the phone, with no login and no server.
+A private phone mentor for Shree. It stays on the phone. There is no login, no server, and the app does not send her notes anywhere.
 
 ## Run locally
 
@@ -8,19 +8,17 @@ A simple phone log for Shree. It stays on the phone, with no login and no server
 python3 -m http.server 8000
 ```
 
-Open `http://localhost:8000` on a phone-sized screen.
+Open `http://localhost:8000`.
 
-This folder can be hosted later on GitHub Pages. Nothing has been deployed.
+Nothing in this folder has been deployed by this rebuild.
 
 ## What it does
 
-- Voice or typed sentences are sorted on the phone into habits.
-- You confirm or correct the result before it is saved.
-- Each habit has its own streak. The day streak uses streak-savers.
-- Daily quests, XP, levels, badges, and a Better me view.
-- Calorie estimates for food and movement. You can edit them.
-- Weight log from 68 kg toward 55 kg, with no date.
-- Free guides from public sources.
-- Export and import a backup.
+- A daily mentor plan with one small step for each priority area.
+- Voice or typed notes, with a confirm step before saving.
+- Protein estimates, blood sugar notes, knee-friendly movement, mood, care, and career steps.
+- Safety messages for chest pain and low mood.
+- A checkup list for regular doctor visits.
+- Points, streaks, streak-savers, weight, guides, and backup.
 
-Data is stored in the browser. Clearing site data removes it unless you exported a backup.
+Older Day by Day logs on the same phone are loaded when present.
