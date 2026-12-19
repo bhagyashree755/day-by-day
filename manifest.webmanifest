@@ -1,0 +1,9 @@
+{
+  "name": "Day by Day",
+  "short_name": "Day by Day",
+  "description": "A simple daily wellbeing log for Shree.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff"
+}
