@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="Woman doing a seated side stretch on a chair">
+  <rect width="320" height="320" fill="#ffffff"/>
+  <rect x="196" y="78" width="22" height="142" rx="6" fill="#cfcfcf" stroke="#222" stroke-width="3"/>
+  <rect x="70" y="184" width="150" height="20" rx="5" fill="#cfcfcf" stroke="#222" stroke-width="3"/>
+  <rect x="82" y="204" width="16" height="72" fill="#cfcfcf" stroke="#222" stroke-width="3"/>
+  <rect x="188" y="204" width="16" height="72" fill="#cfcfcf" stroke="#222" stroke-width="3"/>
+  <path d="M150 70c8-26 54-24 52 10 0 22-12 40-24 46-4-16-22-20-34-8-6-14-2-34 6-48z" fill="#602f0f"/>
+  <ellipse cx="172" cy="84" rx="24" ry="26" fill="#f4b382"/>
+  <path d="M132 118c20-10 46-4 56 16 8 14 2 34-12 44-20 8-44 0-52-18-6-14 0-32 8-42z" fill="#b3233b"/>
+  <path d="M184 112c16-26 24-44 18-60" stroke="#f4b382" stroke-width="13" stroke-linecap="round" fill="none"/>
+  <path d="M134 154c-16 10-24 24-22 40" stroke="#f4b382" stroke-width="13" stroke-linecap="round" fill="none"/>
+  <path d="M122 184h56v26c0 8-8 12-16 12h-24c-10 0-16-6-16-14z" fill="#b3233b"/>
+  <path d="M128 220v38" stroke="#f4b382" stroke-width="12" stroke-linecap="round"/>
+  <path d="M170 220v38" stroke="#f4b382" stroke-width="12" stroke-linecap="round"/>
+  <ellipse cx="128" cy="262" rx="13" ry="7" fill="#f4b382"/>
+  <ellipse cx="170" cy="262" rx="13" ry="7" fill="#f4b382"/>
+</svg>

@@ -21,6 +21,7 @@ import {
 } from "./breathing.js";
 import { CALM_SOUNDS, createSoundPlayer } from "./sounds.js";
 import { JOURNAL_SAFETY, pickPrompt } from "./journal.js";
+import { speakPose, stopSpeech } from "./yoga-voice.js";
 
 const soundPlayer = createSoundPlayer();
 let yogaTimer = null;
@@ -48,10 +49,15 @@ function stopYogaTimer() {
     clearInterval(yogaTimer);
     yogaTimer = null;
   }
+  stopGuide();
+}
+
+function stopGuide() {
   if (yogaAudio) {
     yogaAudio.pause();
     yogaAudio = null;
   }
+  stopSpeech();
 }
 
 function stopBreathTimer() {
@@ -87,12 +93,23 @@ function paintBreath() {
 function playClip(src) {
   if (!src || !practice.yoga?.voiceEnabled) return;
   try {
-    if (yogaAudio) yogaAudio.pause();
+    stopGuide();
     yogaAudio = new Audio(src);
     yogaAudio.play().catch(() => {});
   } catch {
     // Missing audio is skipped, as in YogaBase.
   }
+}
+
+function guidePose(pose) {
+  if (!pose || !practice.yoga?.voiceEnabled) return;
+  if (pose.audio) playClip(pose.audio);
+  else speakPose(pose);
+}
+
+function videoLink(video) {
+  if (!video?.url) return "";
+  return `<p class="video-link"><a href="${escapeHtml(video.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(video.title)}</a><br><span class="small">Channel: ${escapeHtml(video.channel)}. Free video. Opens only if you tap it. ${escapeHtml(video.note || "")}</span></p>`;
 }
 
 export function stopPractice() {
@@ -129,10 +146,11 @@ export function renderYoga() {
         <strong>${escapeHtml(session.name)}</strong>
         <p>${escapeHtml(session.description)}</p>
         <p class="small">${escapeHtml(session.sourceNote)}</p>
+        ${videoLink(session.video)}
         <button type="button" class="primary" data-start-yoga="${escapeHtml(session.id)}">Start session</button>
       </section>
     `).join("")}
-    <p class="small">Pose names, descriptions, timing, drawings, and voice clips for the lying-down poses come from YogaBase. Advanced, inverted, kneeling, and standing-strength poses are left out.</p>
+    <p class="small">Pose names, descriptions, timing, drawings, and voice clips for the lying-down poses come from YogaBase. Chair and bed movement pictures were drawn for this preview. Advanced, inverted, kneeling, and standing-strength poses are left out.</p>
   `;
 }
 
@@ -173,10 +191,12 @@ function renderYogaSession() {
       <p class="small">Pose ${state.poseIndex + 1} of ${state.poses.length}${side ? ` · ${side}` : ""}</p>
       <strong>${escapeHtml(pose?.english_name || "Rest")}</strong>
       <p class="small">${escapeHtml(pose?.sanskrit_name_adapted || "")}</p>
-      ${pose?.image ? `<img class="pose-art" src="${escapeHtml(pose.image)}" alt="" />` : ""}
+      ${pose?.image ? `<img class="pose-art" src="${escapeHtml(pose.image)}" alt="${escapeHtml(pose.english_name)}" />` : ""}
+      ${pose?.imageCredit ? `<p class="small">${escapeHtml(pose.imageCredit)}</p>` : ""}
       <p class="timer">${state.phase === "gap" ? "…" : state.secondsRemaining}</p>
       <p>${escapeHtml(pose?.pose_description || "")}</p>
       <p class="small">${escapeHtml(pose?.caution || "")}</p>
+      ${videoLink(pose?.video)}
       <div class="bar"><span style="width:${Math.round((state.progress || 0) * 100)}%"></span></div>
       <div class="row">
         <button type="button" data-action="yoga-pause">${state.paused ? "Resume" : "Pause"}</button>
@@ -285,6 +305,10 @@ export function renderCredits() {
       <div class="item"><a href="https://github.com/remvze/calmness" target="_blank" rel="noopener noreferrer">Calmness</a><div class="small">MAZE. MIT. Breathing circle timing and chime.</div></div>
       <div class="item"><a href="https://github.com/DavittBarry/CBTJournal" target="_blank" rel="noopener noreferrer">CBTJournal</a><div class="small">Davitt Barry. MIT. Gratitude prompts and a light thought record.</div></div>
       <div class="item"><a href="https://github.com/vincenzo-afk/habit-tracker" target="_blank" rel="noopener noreferrer">HabitFlow</a><div class="small">BHARANI KUMAR S. MIT. Calendar heatmap layout. Existing streak-savers stay in place.</div></div>
+      <div class="item"><strong>Chair and bed drawings</strong><div class="small">Simple pictures drawn for this preview, showing a woman seated on a chair or lying on a bed. YogaBase drawings stay in use for Bridge, Corpse, Sphinx, and Pigeon.</div></div>
+      <div class="item"><strong>Spoken steps</strong><div class="small">YogaBase voice clips play where they exist. Other poses are read aloud by the phone browser. The written steps stay on screen if speech is unavailable.</div></div>
+      <div class="item"><a href="https://www.youtube.com/@yogawithadriene" target="_blank" rel="noopener noreferrer">Yoga With Adriene</a><div class="small">Free YouTube tutorials linked from the yoga sessions. Videos open only when tapped.</div></div>
+      <div class="item"><a href="https://www.youtube.com/watch?v=E2VEV505574" target="_blank" rel="noopener noreferrer">NHS Back care Class 1</a><div class="small">Free NHS YouTube class used for seated cat and cow and seated side stretch.</div></div>
     </section>
   `;
 }
@@ -301,11 +325,11 @@ export function startYoga(sessionId, onTick) {
     practice.yoga = tickYogaSession(practice.yoga);
     const after = practice.yoga;
     if (before?.phase === "intro" && after.phase === "holding") {
-      playClip(currentPose(after)?.audio);
+      guidePose(currentPose(after));
     } else if (after.justSwitched) {
       playClip("./assets/yogabase/audio/switch_side.mp3");
     } else if (before?.phase !== "holding" && after.phase === "holding") {
-      playClip(currentPose(after)?.audio);
+      guidePose(currentPose(after));
     } else if (after.phase === "finished" && before?.phase !== "finished") {
       playClip("./assets/yogabase/audio/congratulations.mp3");
       stopYogaTimer();
@@ -318,17 +342,20 @@ export function handlePracticeAction(action, helpers) {
   const { render, persist, state, today, day } = helpers;
   if (action === "yoga-pause" && practice.yoga) {
     practice.yoga = togglePause(practice.yoga);
+    if (practice.yoga.paused) stopGuide();
     render();
     return true;
   }
   if (action === "yoga-skip" && practice.yoga) {
     practice.yoga = skipIntro(practice.yoga);
-    playClip(currentPose(practice.yoga)?.audio);
+    guidePose(currentPose(practice.yoga));
     render();
     return true;
   }
   if (action === "yoga-voice" && practice.yoga) {
     practice.yoga = { ...practice.yoga, voiceEnabled: !practice.yoga.voiceEnabled };
+    if (!practice.yoga.voiceEnabled) stopGuide();
+    else if (practice.yoga.phase === "holding") guidePose(currentPose(practice.yoga));
     render();
     return true;
   }

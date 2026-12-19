@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="Woman lying on a bed with knees gently swaying">
+  <rect width="320" height="320" fill="#ffffff"/>
+  <rect x="24" y="168" width="272" height="86" rx="12" fill="#eeeeee" stroke="#222" stroke-width="3"/>
+  <rect x="36" y="146" width="58" height="30" rx="12" fill="#ffffff" stroke="#222" stroke-width="3"/>
+  <path d="M48 150c2-24 46-26 50 2 2 16-8 28-20 32-10-14-28-14-36 0-4-10-2-24 6-34z" fill="#602f0f"/>
+  <ellipse cx="74" cy="158" rx="22" ry="20" fill="#f4b382"/>
+  <path d="M100 172h86c18 0 28 10 28 24v20H100c-14 0-20-8-20-18v-8c0-10 8-18 20-18z" fill="#b3233b"/>
+  <path d="M198 180c16-30 24-50 12-66" stroke="#b3233b" stroke-width="16" stroke-linecap="round" fill="none"/>
+  <path d="M214 190c24-16 42-24 54-16" stroke="#b3233b" stroke-width="16" stroke-linecap="round" fill="none"/>
+  <ellipse cx="214" cy="112" rx="10" ry="8" fill="#f4b382"/>
+  <ellipse cx="270" cy="170" rx="10" ry="8" fill="#f4b382"/>
+</svg>

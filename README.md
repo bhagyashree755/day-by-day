@@ -21,6 +21,7 @@ Nothing in this folder has been deployed by this rebuild.
 - A checkup list for regular doctor visits.
 - Points, streaks, streak-savers, weight, guides, and backup.
 - Preview additions: gentle chair and bed yoga, calming sounds, breathing, a gratitude and thought journal, a calendar heatmap, and credits.
+- Yoga follow-up: a picture for every pose, spoken steps, and free video links that open only when tapped.
 
 Older Day by Day logs on the same phone are loaded when present.
 

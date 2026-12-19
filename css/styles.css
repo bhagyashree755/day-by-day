@@ -260,11 +260,24 @@ ul { padding-left: 1.2rem; }
 
 .pose-art {
   display: block;
-  width: 140px;
-  height: 140px;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  min-height: 220px;
   margin: 8px 0;
   border: 1px solid var(--line);
   background: #fff;
+  object-fit: contain;
+}
+
+.video-link {
+  margin: 8px 0;
+}
+
+.video-link a {
+  display: inline-block;
+  min-height: 44px;
+  padding: 10px 0;
 }
 
 .breath-wrap {
