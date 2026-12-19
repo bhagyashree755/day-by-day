@@ -181,6 +181,30 @@ export const RESOURCES = [
     source: "Greater Good Science Center, UC Berkeley",
     why: "University page loaded. Showed 180 ratings on the practice. Free journaling steps.",
   },
+  {
+    id: "balanced-diet",
+    group: "Food",
+    title: "NHS: eating a balanced diet",
+    url: "https://www.nhs.uk/live-well/eat-well/how-to-eat-a-balanced-diet/eating-a-balanced-diet/",
+    source: "NHS",
+    why: "NHS page loaded on 19 Dec 2026. It says beans, pulses, fish, eggs, meat, and other protein foods are part of a balanced diet, and that people with a medical condition should ask a doctor or dietitian.",
+  },
+  {
+    id: "ncs",
+    group: "Career",
+    title: "National Career Service",
+    url: "https://www.ncs.gov.in/",
+    source: "Ministry of Labour and Employment, Government of India",
+    why: "Official page loaded on 19 Dec 2026. It describes free job search, career content, and counselling. The page says NCS does not charge a fee.",
+  },
+  {
+    id: "telemanas",
+    group: "Mind",
+    title: "Tele-MANAS mental health helpline",
+    url: "https://telemanas.mohfw.gov.in/",
+    source: "Ministry of Health and Family Welfare, Government of India",
+    why: "Official Tele-MANAS site loaded on 19 Dec 2026 and lists the toll-free numbers 14416 and 1-800 891 4416.",
+  },
 ];
 
 export const SUGGESTIONS = {

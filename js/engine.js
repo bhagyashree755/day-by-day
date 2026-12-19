@@ -1,7 +1,10 @@
 /** Day by Day rules. No DOM access. */
 import { CATEGORY_LABELS } from "./parser.js";
+import { DEFAULT_CHECKUPS, PROTEIN_TARGET } from "./profile.js";
+import { FOODS } from "./foods.js";
 
-export const STORAGE_KEY = "day-by-day-shree-v2";
+export const STORAGE_KEY = "day-by-day-shree-v3";
+export const LEGACY_STORAGE_KEY = "day-by-day-shree-v2";
 export const START_WEIGHT_KG = 68;
 export const GOAL_WEIGHT_KG = 55;
 export const STARTING_SAVERS = 1;
@@ -76,6 +79,21 @@ export function emptyDay() {
     questsAwarded: [],
     questIds: [],
     notes: [],
+    mood: null,
+    feelings: "",
+    sugarReadings: [],
+    shaky: false,
+    dizzy: false,
+    digestive: false,
+    chestPain: false,
+    walkAfterMeal: false,
+    strength: false,
+    eyesRest: false,
+    career: false,
+    careerNote: "",
+    plan: [],
+    planBonus: 0,
+    planAwarded: [],
   };
 }
 
@@ -87,17 +105,27 @@ export function freshState(today = todayKey()) {
       startWeightKg: START_WEIGHT_KG,
       goalWeightKg: GOAL_WEIGHT_KG,
       intakeGuideKcal: DEFAULT_INTAKE_GUIDE,
+      proteinTargetG: PROTEIN_TARGET.grams,
     },
     startedOn: today,
     days: {},
     weights: [],
     rewards: [],
+    checkups: DEFAULT_CHECKUPS.map((title, index) => ({ id: `checkup-${index + 1}`, title, done: false })),
+    doctorNotes: "",
+    careerSteps: [],
   };
 }
 
 function num(value, fallback = 0) {
   const n = Number(value);
   return Number.isFinite(n) ? n : fallback;
+}
+
+function proteinGuess(name, quantity) {
+  const food = FOODS.find((item) => item.names.includes(String(name || "").toLowerCase()) || item.id === name);
+  if (!food) return 0;
+  return (food.protein || 0) * (Number(quantity) || 1);
 }
 
 export function normalizeDay(raw) {
@@ -112,6 +140,7 @@ export function normalizeDay(raw) {
         quantity: Math.max(0, num(food.quantity, 1)),
         unit: String(food.unit || "serving").slice(0, 20),
         kcal: Math.max(0, Math.round(num(food.kcal))),
+        protein: Math.max(0, Math.round(num(food.protein, proteinGuess(food.name, food.quantity)))),
         nourishing: Boolean(food.nourishing),
         produce: Boolean(food.produce),
       }))
@@ -136,6 +165,28 @@ export function normalizeDay(raw) {
   day.questsAwarded = Array.isArray(raw.questsAwarded) ? raw.questsAwarded.map(String).slice(0, 12) : [];
   day.questIds = Array.isArray(raw.questIds) ? raw.questIds.map(String).slice(0, 4) : [];
   day.notes = Array.isArray(raw.notes) ? raw.notes.map((note) => String(note).slice(0, 280)).slice(0, 20) : [];
+  if (raw.mood !== null && raw.mood !== undefined && raw.mood !== "") {
+    day.mood = Math.max(1, Math.min(5, Math.round(num(raw.mood, 3))));
+  }
+  day.feelings = typeof raw.feelings === "string" ? raw.feelings.slice(0, 600) : "";
+  day.sugarReadings = Array.isArray(raw.sugarReadings)
+    ? raw.sugarReadings.map((value) => Math.round(num(value))).filter((value) => value >= 40 && value <= 500).slice(0, 8)
+    : [];
+  for (const key of ["shaky", "dizzy", "digestive", "chestPain", "walkAfterMeal", "strength", "eyesRest", "career"]) {
+    day[key] = Boolean(raw[key]);
+  }
+  day.careerNote = typeof raw.careerNote === "string" ? raw.careerNote.slice(0, 200) : "";
+  day.plan = Array.isArray(raw.plan)
+    ? raw.plan.slice(0, 6).map((step) => ({
+        id: String(step.id || ""),
+        area: String(step.area || "").slice(0, 60),
+        title: String(step.title || "").slice(0, 240),
+        why: String(step.why || "").slice(0, 240),
+        guide: step.guide && step.guide.url ? { title: String(step.guide.title || "Guide").slice(0, 80), url: String(step.guide.url).slice(0, 300) } : null,
+      }))
+    : [];
+  day.planBonus = Math.max(0, Math.round(num(raw.planBonus)));
+  day.planAwarded = Array.isArray(raw.planAwarded) ? raw.planAwarded.map(String).slice(0, 8) : [];
   return day;
 }
 
@@ -143,7 +194,7 @@ export function categoryDone(raw, category) {
   const day = normalizeDay(raw);
   switch (category) {
     case "movement":
-      return day.movementMinutes >= 5 || day.routineDone || day.activities.some((item) => item.minutes >= 5);
+      return day.movementMinutes >= 5 || day.routineDone || day.strength || day.activities.some((item) => item.minutes >= 5);
     case "food":
       return day.foods.length > 0;
     case "water":
@@ -174,6 +225,8 @@ export function categoryDone(raw, category) {
       return day.outdoors;
     case "reflection":
       return Boolean(day.reflection.trim());
+    case "career":
+      return day.career || day.learning;
     default:
       return false;
   }
@@ -208,8 +261,32 @@ export function pointsForDay(raw) {
   if (day.kindness) points += 6;
   if (day.outdoors) points += 8;
   if (day.routineDone) points += 8;
+  if (day.strength) points += 8;
+  if (day.walkAfterMeal) points += 4;
+  if (day.mood !== null) points += 4;
+  if (day.career) points += 6;
+  if (proteinForDay(day) >= 40) points += 6;
   points += day.questBonus;
+  points += day.planBonus;
   return points;
+}
+
+export function proteinForDay(raw) {
+  return normalizeDay(raw).foods.reduce((sum, food) => sum + (food.protein || 0), 0);
+}
+
+export function proteinTarget(state) {
+  const value = Number(state?.profile?.proteinTargetG);
+  if (Number.isFinite(value) && value >= 40 && value <= 180) return Math.round(value);
+  return PROTEIN_TARGET.grams;
+}
+
+export function strengthCountThisWeek(state, today) {
+  let count = 0;
+  for (let i = 0; i < 7; i += 1) {
+    if (normalizeDay(state.days?.[addDays(today, -i)]).strength) count += 1;
+  }
+  return count;
 }
 
 export function dayCounts(raw) {
@@ -515,6 +592,8 @@ export function applyParsedItems(dayInput, items) {
         minutes,
         kcal: Math.max(0, Math.round(Number(item.kcal) || minutes * 4)),
       });
+      if (item.activityId === "strength") day.strength = true;
+      if (item.label === "Walk after a meal") day.walkAfterMeal = true;
     } else if (item.category === "food") {
       day.foods.push({
         id: `${item.foodId || "food"}-${day.foods.length + 1}`,
@@ -522,6 +601,7 @@ export function applyParsedItems(dayInput, items) {
         quantity: Number(item.quantity) || 1,
         unit: item.unit || "serving",
         kcal: Math.max(0, Math.round(Number(item.kcal) || 0)),
+        protein: Math.max(0, Math.round(Number(item.protein) || 0)),
         nourishing: Boolean(item.nourishing),
         produce: Boolean(item.produce),
       });
@@ -537,20 +617,43 @@ export function applyParsedItems(dayInput, items) {
     else if (item.category === "gratitude") day.kindness = true;
     else if (item.category === "nature") day.outdoors = true;
     else if (item.category === "reflection") day.reflection = day.reflection || item.source || "Reflected today";
+    else if (item.category === "career") {
+      day.career = true;
+      day.careerNote = day.careerNote || item.source || "Career step";
+    }
   }
+  return day;
+}
+
+export function applySignals(dayInput, signals, text) {
+  const day = normalizeDay(dayInput);
+  if (!signals) return day;
+  if (signals.mood) day.mood = signals.mood;
+  if (signals.sugar) day.sugarReadings = [...day.sugarReadings, signals.sugar].slice(-8);
+  if (signals.shaky) day.shaky = true;
+  if (signals.dizzy) day.dizzy = true;
+  if (signals.digestive) day.digestive = true;
+  if (signals.chestPain) day.chestPain = true;
+  if (signals.walkAfterMeal) day.walkAfterMeal = true;
+  if (signals.strength) day.strength = true;
+  if (signals.career) day.career = true;
+  if (text) day.feelings = String(text).slice(0, 600);
   return day;
 }
 
 export function exportPayload(state, today = todayKey()) {
   return {
     app: "day-by-day",
-    version: 2,
+    version: 3,
     exportedAt: new Date().toISOString(),
     profile: state.profile,
     startedOn: state.startedOn,
     days: state.days,
     weights: state.weights,
     rewards: state.rewards || [],
+    checkups: state.checkups || [],
+    doctorNotes: state.doctorNotes || "",
+    careerSteps: state.careerSteps || [],
     summary: computeJourney(state, today),
   };
 }
@@ -564,6 +667,9 @@ export function parseImport(text) {
   const state = freshState(typeof data.startedOn === "string" ? data.startedOn : today);
   if (data.profile && Number.isFinite(Number(data.profile.intakeGuideKcal))) {
     state.profile.intakeGuideKcal = Math.max(1200, Math.min(2800, Math.round(Number(data.profile.intakeGuideKcal))));
+  }
+  if (data.profile && Number.isFinite(Number(data.profile.proteinTargetG))) {
+    state.profile.proteinTargetG = Math.max(40, Math.min(180, Math.round(Number(data.profile.proteinTargetG))));
   }
   for (const [key, value] of Object.entries(data.days)) {
     if (/^\d{4}-\d{2}-\d{2}$/.test(key)) state.days[key] = normalizeDay(value);
@@ -580,13 +686,28 @@ export function parseImport(text) {
         title: String(reward.title || "").slice(0, 80),
       }))
     : [];
+  if (Array.isArray(data.checkups) && data.checkups.length) {
+    state.checkups = data.checkups.slice(0, 20).map((item, index) => ({
+      id: String(item.id || `checkup-${index + 1}`),
+      title: String(item.title || "").slice(0, 120),
+      done: Boolean(item.done),
+    }));
+  }
+  state.doctorNotes = typeof data.doctorNotes === "string" ? data.doctorNotes.slice(0, 2000) : "";
+  state.careerSteps = Array.isArray(data.careerSteps)
+    ? data.careerSteps.slice(0, 40).map((step, index) => ({
+        id: String(step.id || `career-${index + 1}`),
+        date: String(step.date || ""),
+        text: String(step.text || "").slice(0, 160),
+      }))
+    : [];
   state.startedOn = journeyStart(state, today);
   return state;
 }
 
 export function loadState(storage, today = todayKey()) {
   try {
-    const raw = storage.getItem(STORAGE_KEY);
+    const raw = storage.getItem(STORAGE_KEY) || storage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return freshState(today);
     return parseImport(raw);
   } catch {
@@ -599,12 +720,15 @@ export function saveState(storage, state) {
     STORAGE_KEY,
     JSON.stringify({
       app: "day-by-day",
-      version: 2,
+      version: 3,
       profile: state.profile,
       startedOn: state.startedOn,
       days: state.days,
       weights: state.weights,
       rewards: state.rewards || [],
+      checkups: state.checkups || [],
+      doctorNotes: state.doctorNotes || "",
+      careerSteps: state.careerSteps || [],
     }),
   );
 }
@@ -612,4 +736,15 @@ export function saveState(storage, state) {
 export function ensureDay(state, key) {
   state.days[key] = normalizeDay(state.days[key]);
   return state.days[key];
+}
+
+export function applyPlanBonus(state, today, doneIds) {
+  const day = ensureDay(state, today);
+  for (const id of doneIds) {
+    if (!day.planAwarded.includes(id)) {
+      day.planAwarded.push(id);
+      day.planBonus += 10;
+    }
+  }
+  return state;
 }

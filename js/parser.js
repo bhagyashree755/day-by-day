@@ -22,6 +22,7 @@ export const CATEGORY_LABELS = {
   gratitude: "Gratitude or kindness",
   nature: "Outdoors",
   reflection: "Reflection",
+  career: "Career step",
 };
 
 function escapeRegExp(value) {
@@ -132,10 +133,11 @@ export function parseLog(rawText) {
           foodId: food.id,
           quantity,
           unit: food.unit,
-          kcal: Math.round(food.kcal * quantity),
-          nourishing: Boolean(food.nourishing),
-          produce: Boolean(food.produce),
-          source: match[0],
+        kcal: Math.round(food.kcal * quantity),
+        protein: Math.round((food.protein || 0) * quantity),
+        nourishing: Boolean(food.nourishing),
+        produce: Boolean(food.produce),
+        source: match[0],
         });
       }
     }
@@ -154,6 +156,7 @@ export function parseLog(rawText) {
     ["nature", /\b(outside|outdoors|park|garden|nature|fresh air|sunlight)\b/],
     ["reflection", /\b(reflect(?:ed|ion)?|reflection)\b/],
     ["mobility", /\b(stretch(?:ed|ing)?|mobility|joint)\b/],
+    ["career", /\b(career|applied|application|resume|interview|salary|promotion|job|worked on|skill)\b/],
   ];
 
   for (const [category, pattern] of flags) {
@@ -175,7 +178,53 @@ export function parseLog(rawText) {
     item.clause = clause || text;
   }
 
-  return { text, items };
+  const signals = detectSignals(lower);
+  if (signals.walkAfterMeal) {
+    pushUnique(items, {
+      category: "movement",
+      label: "Walk after a meal",
+      activityId: "walk",
+      minutes: 10,
+      kcal: 40,
+      source: "walk after",
+    });
+  }
+  if (signals.strength && !items.some((item) => item.activityId === "strength")) {
+    pushUnique(items, {
+      category: "movement",
+      label: "Gentle strength",
+      activityId: "strength",
+      minutes: 10,
+      kcal: 40,
+      source: "strength",
+    });
+  }
+
+  return { text, items, signals };
+}
+
+export function detectSignals(rawText) {
+  const lower = String(rawText || "").toLowerCase();
+  const sugarMatch = lower.match(/(?:sugar|glucose)\s*(?:reading|was|is|of)?\s*(\d{2,3})/)
+    || lower.match(/(\d{2,3})\s*(?:mg\/?dl)?\s*(?:sugar|glucose)/);
+  let mood = null;
+  if (/\b(very low|hopeless|can't go on|cannot go on|no one cares|want to disappear)\b/.test(lower)) mood = 1;
+  else if (/\b(lonely|loneliness|low mood|feeling low|felt low|sad|anxious|stressed|stress|cry|crying)\b/.test(lower)) mood = 2;
+  else if (/\b(okay|ok|fine|steady)\b/.test(lower)) mood = 3;
+  else if (/\b(good|grateful|calm|peaceful|better)\b/.test(lower)) mood = 4;
+
+  return {
+    chestPain: /\b(chest pain|pain in (?:my |the )?chest|chest tightness|tight chest|heart pain|pain in (?:my )?heart)\b/.test(lower),
+    shaky: /\b(shaky|shakiness|trembling)\b/.test(lower),
+    dizzy: /\b(dizzy|dizziness|lightheaded|light-headed)\b/.test(lower),
+    digestive: /\b(acidity|gas|bloated|nausea|nauseous|vomit|heartburn|fullness)\b/.test(lower),
+    walkAfterMeal: /\bwalk(?:ed|ing)?\s+after\b/.test(lower) || /\bafter (?:lunch|dinner|breakfast|eating|meal)\b/.test(lower) && /\bwalk/.test(lower),
+    strength: /\b(strength|resistance|wall push|arm exercise)\b/.test(lower),
+    jumping: /\b(jump|jumped|jumping|skipping|burpee)\b/.test(lower),
+    career: /\b(career|applied|application|resume|interview|salary|promotion|job)\b/.test(lower),
+    sugar: sugarMatch ? Number(sugarMatch[1]) : null,
+    mood,
+  };
 }
 
 export function unmatchedClauses(parsed) {
