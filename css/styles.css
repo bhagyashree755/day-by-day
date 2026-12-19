@@ -70,6 +70,24 @@ textarea, input, select {
   padding: 10px;
 }
 
+input[type="checkbox"] {
+  width: auto;
+  min-width: 22px;
+  min-height: 22px;
+  padding: 0;
+}
+
+.check-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+  font-weight: 500;
+}
+
+.check-row:first-of-type { border-top: 0; }
+
 textarea { min-height: 110px; resize: vertical; }
 
 button, .btn {
@@ -202,6 +220,20 @@ a { color: #111; }
   margin: 10px 0;
   background: var(--soft);
 }
+
+.safety {
+  border: 2px solid #111;
+  padding: 12px;
+  margin: 10px 0;
+  background: #fff;
+}
+
+.step {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+
+.step:first-child { border-top: 0; }
 
 ul { padding-left: 1.2rem; }
 
