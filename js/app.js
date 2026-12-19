@@ -37,6 +37,21 @@ import {
   stepDone,
   weeklyMentorReview,
 } from "./mentor.js";
+import { addGratitude, addThoughtRecord } from "./journal.js";
+import { heatmapLevel, recentHeatmapMonths } from "./heatmap.js";
+import {
+  handlePracticeAction,
+  practice,
+  renderCalm,
+  renderCarePracticeLinks,
+  renderCredits,
+  renderJournal,
+  renderYoga,
+  startYoga,
+  stopBreathing,
+  stopPractice,
+  toggleSound,
+} from "./practice.js";
 
 const state = loadState(localStorage);
 let view = "today";
@@ -90,6 +105,23 @@ function render() {
   else if (view === "progress") app.innerHTML = renderProgress();
   else if (view === "care") app.innerHTML = renderCare();
   else app.innerHTML = renderYou();
+}
+
+function renderHeatmap() {
+  const months = recentHeatmapMonths(state, today(), 3);
+  return `
+    <h2>Days you showed up</h2>
+    <p class="small">A calendar of logged days, adapted from HabitFlow. Darker squares are fuller days. One missed day can still be covered by a streak-saver.</p>
+    <section class="card">
+      ${months.map((month) => `
+        <p class="heatmap-label">${escapeHtml(month.label)}</p>
+        <div class="heatmap">
+          ${Array.from({ length: month.firstDow }, () => `<span class="heat-blank"></span>`).join("")}
+          ${month.days.map((day) => `<span class="heat-day heat-${heatmapLevel(day.pct)}" title="${escapeHtml(day.date)}">${day.d}</span>`).join("")}
+        </div>
+      `).join("")}
+    </section>
+  `;
 }
 
 function safetyBlocks(current, signals) {
@@ -155,6 +187,16 @@ function renderToday() {
       <div class="bar"><span style="width:${Math.min(100, Math.round((protein / target) * 100))}%"></span></div>
       <p class="small">${escapeHtml(PROTEIN_TARGET.label)}. Gentle strength this week: ${strengthCountThisWeek(state, key)} of 2 to 3.</p>
       <button type="button" data-action="strength">${current.strength ? "Strength logged" : "Log gentle strength"}</button>
+    </section>
+
+    <h2>Gentle practice</h2>
+    <section class="card">
+      <p>Chair or bed yoga, calming sounds, breathing, or a short journal note.</p>
+      <div class="stack">
+        <button type="button" data-open="yoga">Gentle yoga</button>
+        <button type="button" data-open="calm">Calm and breathing</button>
+        <button type="button" data-open="journal">Journal</button>
+      </div>
     </section>
 
     <h2>Mood</h2>
@@ -303,13 +345,19 @@ function renderProgress() {
       <p>Day streak ${journey.streak}. Best ${journey.best}. Streak-savers ${journey.savers}.</p>
       <p>Protein streak ${categoryStreak(state, "food", key)}. Movement streak ${categoryStreak(state, "movement", key)}. Mind streak ${categoryStreak(state, "meditation", key)}.</p>
       <p>Today ${pointsForDay(state.days?.[key])} XP.</p>
+      <p class="small">A streak-saver can cover a missed day, so one gap does not wipe the streak. You start with a saver, and another is earned every 7 streak days, up to 3.</p>
     </section>
+    ${renderHeatmap()}
   `;
 }
 
 function renderCare() {
+  if (practice.panel === "yoga") return renderYoga();
+  if (practice.panel === "calm") return renderCalm();
+  if (practice.panel === "journal") return renderJournal(state, today());
   const groups = [...new Set(RESOURCES.map((item) => item.group))];
   return `
+    ${renderCarePracticeLinks()}
     <h2>Checkup prep</h2>
     <section class="card">
       <p class="small">A simple list for regular doctor visits. You do not need frequent checkups for this app. Edit the list to match what you want to discuss.</p>
@@ -381,6 +429,7 @@ function renderYou() {
       <label for="import-file" style="margin-top:8px">Import backup</label>
       <input id="import-file" type="file" accept="application/json" />
     </section>
+    ${renderCredits()}
   `;
 }
 
@@ -430,6 +479,67 @@ app.addEventListener("click", (event) => {
   const button = event.target.closest("button");
   if (!button) return;
   const current = day();
+
+  if (button.dataset.open) {
+    view = "care";
+    practice.panel = button.dataset.open;
+    render();
+    return;
+  }
+  if (button.dataset.panel) {
+    if (button.dataset.panel === "care") {
+      stopPractice();
+      practice.panel = null;
+      practice.yoga = null;
+      practice.breath = null;
+    } else {
+      practice.panel = button.dataset.panel;
+    }
+    view = "care";
+    render();
+    return;
+  }
+  if (button.dataset.startYoga) {
+    startYoga(button.dataset.startYoga, render);
+    render();
+    return;
+  }
+  if (button.dataset.sound) {
+    toggleSound(button.dataset.sound).then(() => render());
+    return;
+  }
+  if (handlePracticeAction(button.dataset.action, { render, persist, state, today, day })) {
+    return;
+  }
+  if (button.dataset.action === "save-gratitude") {
+    state.journal = addGratitude(state.journal, today(), {
+      entries: [
+        document.getElementById("gratitude-1")?.value,
+        document.getElementById("gratitude-2")?.value,
+        document.getElementById("gratitude-3")?.value,
+      ],
+      whyGrateful: document.getElementById("why-grateful")?.value,
+      savoring: document.getElementById("savoring")?.value,
+    });
+    current.journal = true;
+    current.kindness = true;
+    persist();
+    notice = "Gratitude saved on this phone.";
+    render();
+    return;
+  }
+  if (button.dataset.action === "save-thought") {
+    state.journal = addThoughtRecord(state.journal, today(), {
+      situation: document.getElementById("thought-situation")?.value,
+      feeling: document.getElementById("thought-feeling")?.value,
+      automaticThought: document.getElementById("thought-auto")?.value,
+      kinderResponse: document.getElementById("thought-kind")?.value,
+    });
+    current.journal = true;
+    persist();
+    render();
+    return;
+  }
 
   if (button.dataset.action === "parse") {
     draftText = document.getElementById("voice-log")?.value || "";
@@ -588,12 +698,26 @@ app.addEventListener("change", async (event) => {
 document.querySelector(".nav").addEventListener("click", (event) => {
   const button = event.target.closest("[data-view]");
   if (!button) return;
+  if (button.dataset.view !== "care") {
+    stopPractice();
+    practice.panel = null;
+    practice.yoga = null;
+    practice.breath = null;
+  }
   view = button.dataset.view;
   render();
 });
 
 app.addEventListener("input", (event) => {
   if (event.target.id === "voice-log") draftText = event.target.value;
+});
+
+app.addEventListener("change", (event) => {
+  if (event.target.id === "breath-technique") {
+    practice.techniqueId = event.target.value;
+    stopBreathing();
+    render();
+  }
 });
 
 persist();

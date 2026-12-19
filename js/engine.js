@@ -2,6 +2,7 @@
 import { CATEGORY_LABELS } from "./parser.js";
 import { DEFAULT_CHECKUPS, PROTEIN_TARGET } from "./profile.js";
 import { FOODS } from "./foods.js";
+import { emptyJournal, normalizeJournal } from "./journal.js";
 
 export const STORAGE_KEY = "day-by-day-shree-v3";
 export const LEGACY_STORAGE_KEY = "day-by-day-shree-v2";
@@ -114,6 +115,7 @@ export function freshState(today = todayKey()) {
     checkups: DEFAULT_CHECKUPS.map((title, index) => ({ id: `checkup-${index + 1}`, title, done: false })),
     doctorNotes: "",
     careerSteps: [],
+    journal: emptyJournal(),
   };
 }
 
@@ -654,6 +656,7 @@ export function exportPayload(state, today = todayKey()) {
     checkups: state.checkups || [],
     doctorNotes: state.doctorNotes || "",
     careerSteps: state.careerSteps || [],
+    journal: normalizeJournal(state.journal),
     summary: computeJourney(state, today),
   };
 }
@@ -701,6 +704,7 @@ export function parseImport(text) {
         text: String(step.text || "").slice(0, 160),
       }))
     : [];
+  state.journal = normalizeJournal(data.journal);
   state.startedOn = journeyStart(state, today);
   return state;
 }
@@ -729,6 +733,7 @@ export function saveState(storage, state) {
       checkups: state.checkups || [],
       doctorNotes: state.doctorNotes || "",
       careerSteps: state.careerSteps || [],
+      journal: normalizeJournal(state.journal),
     }),
   );
 }
